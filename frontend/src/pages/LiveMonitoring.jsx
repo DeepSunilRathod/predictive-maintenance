@@ -86,7 +86,7 @@ export default function LiveMonitoring() {
       </div>
 
       <div className="bg-base-900 border border-base-700 rounded-sm p-5">
-        <LiveChart data={history} parameter={parameter} />
+        <LiveChart data={history} parameter={parameter} showZoom />
       </div>
     </div>
   );

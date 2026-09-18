@@ -2,21 +2,58 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Dark theme (default) */
+  --color-base-950: 18 21 26;
+  --color-base-900: 24 28 34;
+  --color-base-800: 32 37 44;
+  --color-base-700: 42 48 56;
+  --color-base-600: 58 65 73;
+  --color-base-500: 90 98 112;
+  --color-base-400: 131 139 153;
+  --color-base-300: 170 178 190;
+  --color-base-100: 231 234 238;
+
+  --color-signal-teal: 45 217 196;
+  --color-signal-amber: 240 169 59;
+  --color-signal-red: 239 90 90;
+  --color-signal-blue: 76 141 255;
+}
+
+:root.light {
+  /* Light theme */
+  --color-base-950: 255 255 255;
+  --color-base-900: 248 249 250;
+  --color-base-800: 241 243 245;
+  --color-base-700: 222 226 231;
+  --color-base-600: 196 202 210;
+  --color-base-500: 118 126 138;
+  --color-base-400: 90 98 110;
+  --color-base-300: 60 68 80;
+  --color-base-100: 20 24 30;
+
+  --color-signal-teal: 13 133 122;
+  --color-signal-amber: 176 114 9;
+  --color-signal-red: 200 45 45;
+  --color-signal-blue: 37 99 235;
+}
+
 html, body, #root {
   height: 100%;
 }
 
 body {
   @apply bg-base-950 text-base-100 antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #3A4149; border-radius: 4px; }
+::-webkit-scrollbar-thumb { @apply bg-base-600; border-radius: 4px; }
 
 .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
 
 .focus-ring:focus-visible {
-  outline: 2px solid #2DD9C4;
+  outline: 2px solid rgb(var(--color-signal-teal));
   outline-offset: 2px;
 }
