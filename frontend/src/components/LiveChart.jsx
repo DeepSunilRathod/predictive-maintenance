@@ -37,7 +37,9 @@ export default function LiveChart({ data, parameter, showZoom = false }) {
               stroke={COLORS[parameter]}
               strokeWidth={2}
               dot={false}
+              activeDot={{ r: 4, strokeWidth: 0 }}
               isAnimationActive={false}
+              animationDuration={400}
             />
             {showZoom && (
               <Brush

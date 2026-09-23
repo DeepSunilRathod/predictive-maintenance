@@ -1,19 +1,26 @@
+import { AlertOctagon, AlertTriangle, Info } from "lucide-react";
 import StatusBadge from "./StatusBadge";
+
+const SEVERITY_CONFIG = {
+  CRITICAL: { icon: AlertOctagon, border: "border-l-signal-red", iconColor: "text-signal-red" },
+  WARNING: { icon: AlertTriangle, border: "border-l-signal-amber", iconColor: "text-signal-amber" },
+  INFO: { icon: Info, border: "border-l-signal-blue", iconColor: "text-signal-blue" },
+};
 
 function formatTime(ts) {
   return new Date(ts).toLocaleString();
 }
 
 export default function AlertItem({ alert, onAcknowledge, onResolve }) {
-  const borderColor =
-    alert.severity === "CRITICAL" ? "border-l-signal-red" :
-    alert.severity === "WARNING" ? "border-l-signal-amber" : "border-l-signal-blue";
+  const cfg = SEVERITY_CONFIG[alert.severity] || SEVERITY_CONFIG.INFO;
+  const Icon = cfg.icon;
 
   return (
-    <div className={`bg-base-900 border border-base-700 border-l-4 ${borderColor} rounded-sm p-4`}>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
+    <div className={`bg-base-900 border border-base-700 border-l-4 ${cfg.border} rounded-sm p-4 transition-colors hover:border-base-600`}>
+      <div className="flex items-start gap-3">
+        <Icon className={`${cfg.iconColor} shrink-0 mt-0.5`} size={18} />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1 flex-wrap">
             <StatusBadge status={alert.severity} />
             <span className="text-xs text-base-500 mono">{formatTime(alert.timestamp)}</span>
           </div>

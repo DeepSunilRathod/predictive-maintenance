@@ -20,6 +20,8 @@ from services.system_settings import get_demo_mode
 from api.routes import sensors, alerts, health, predict, motor, settings as settings_route
 from api import websocket as websocket_route
 
+from api.routes import rul
+
 logging.basicConfig(level=settings.log_level)
 logger = logging.getLogger("main")
 
@@ -70,6 +72,7 @@ app.include_router(predict.router)
 app.include_router(motor.router)
 app.include_router(settings_route.router)
 app.include_router(websocket_route.router)
+app.include_router(rul.router)
 
 
 @app.get("/")

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "../hooks/useQuery";
 import { api } from "../services/api";
+import PageHeader from "../components/PageHeader";
 
 const FIELDS = [
   { key: "motor_type", label: "Motor Type", type: "text" },
@@ -34,7 +35,7 @@ export default function MotorDetails() {
 
   return (
     <div className="flex flex-col gap-5 max-w-2xl">
-      <h1 className="text-base font-semibold text-base-100">Motor Details</h1>
+      <PageHeader title="Motor Details" subtitle="Nameplate data and configuration for this motor" />
 
       <div className="bg-base-900 border border-base-700 rounded-sm p-5 flex justify-between items-center">
         <div>

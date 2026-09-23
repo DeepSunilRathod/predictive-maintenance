@@ -5,11 +5,13 @@ import ParameterCard from "../components/ParameterCard";
 import HealthGauge from "../components/HealthGauge";
 import LiveChart from "../components/LiveChart";
 import { connectLiveSocket } from "../services/websocket";
+import PageHeader from "../components/PageHeader";
+import { SkeletonCard } from "../components/Skeleton";
 
 const PARAM_LABELS = { temperature: "Temperature", current: "Current", vibration: "Vibration", rpm: "RPM" };
 
 export default function Dashboard() {
-  const { data: latest, refetch: refetchLatest } = useQuery(() => api.getLatestSensors(), [], 5000);
+  const { data: latest, loading: latestLoading, refetch: refetchLatest } = useQuery(() => api.getLatestSensors(), [], 5000);
   const { data: health, refetch: refetchHealth } = useQuery(() => api.getHealth(), [], 5000);
   const { data: recentAlerts } = useQuery(() => api.getAlerts({ status: "ACTIVE", limit: 5 }), [], 8000);
   const [history, setHistory] = useState([]);
@@ -36,10 +38,14 @@ export default function Dashboard() {
 
   return (
     <div className="flex flex-col gap-6">
+      <PageHeader title="Dashboard" subtitle="Live overview of motor condition and recent activity" />
+
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        {Object.entries(PARAM_LABELS).map(([key, label]) => (
-          <ParameterCard key={key} label={label} param={getParam(key)} />
-        ))}
+        {latestLoading && !latest
+          ? Object.keys(PARAM_LABELS).map((key) => <SkeletonCard key={key} />)
+          : Object.entries(PARAM_LABELS).map(([key, label]) => (
+              <ParameterCard key={key} label={label} param={getParam(key)} />
+            ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">

@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../services/api";
 import LiveChart from "../components/LiveChart";
+import PageHeader from "../components/PageHeader";
+import { Skeleton } from "../components/Skeleton";
+import { ArrowDown, ArrowUp, Activity, Bell, Download } from "lucide-react";
 
 const PARAMS = [
   { key: "temperature", label: "Temperature (°C)" },
@@ -61,18 +64,29 @@ export default function HistoricalData() {
     URL.revokeObjectURL(url);
   }
 
+  const statCards = [
+    { label: "Minimum", value: stats.min, icon: ArrowDown, color: "text-signal-blue" },
+    { label: "Maximum", value: stats.max, icon: ArrowUp, color: "text-signal-red" },
+    { label: "Average", value: stats.avg, icon: Activity, color: "text-signal-teal" },
+    { label: "Alerts", value: alertCount, icon: Bell, color: "text-signal-amber" },
+  ];
+
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-base font-semibold text-base-100">Historical Data</h1>
-        <button
-          onClick={handleExport}
-          disabled={rows.length === 0}
-          className="text-xs px-3 py-1.5 rounded border border-base-700 text-base-300 hover:border-signal-teal hover:text-signal-teal disabled:opacity-40 focus-ring"
-        >
-          Export CSV
-        </button>
-      </div>
+      <PageHeader
+        title="Historical Data"
+        subtitle="Browse and export past sensor readings"
+        action={
+          <button
+            onClick={handleExport}
+            disabled={rows.length === 0}
+            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded border border-base-700 text-base-300 hover:border-signal-teal hover:text-signal-teal disabled:opacity-40 focus-ring transition-colors"
+          >
+            <Download size={13} />
+            Export CSV
+          </button>
+        }
+      />
 
       <div className="flex flex-wrap gap-4">
         <select
@@ -96,24 +110,26 @@ export default function HistoricalData() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          ["Minimum", stats.min],
-          ["Maximum", stats.max],
-          ["Average", stats.avg],
-          ["Alerts", alertCount],
-        ].map(([label, value]) => (
-          <div key={label} className="bg-base-900 border border-base-700 rounded-sm p-4">
-            <div className="text-xs text-base-500">{label}</div>
-            <div className="mono text-xl text-base-100 mt-1">
-              {value === null || value === undefined ? "--" : typeof value === "number" ? value.toFixed(label === "Alerts" ? 0 : 2) : value}
+        {statCards.map(({ label, value, icon: Icon, color }) => (
+          <div key={label} className="bg-base-900 border border-base-700 rounded-sm p-4 transition-colors hover:border-base-600">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs text-base-500">{label}</span>
+              <Icon className={color} size={14} />
             </div>
+            {loading ? (
+              <Skeleton className="h-6 w-16" />
+            ) : (
+              <div className="mono text-xl text-base-100">
+                {value === null || value === undefined ? "--" : typeof value === "number" ? value.toFixed(label === "Alerts" ? 0 : 2) : value}
+              </div>
+            )}
           </div>
         ))}
       </div>
 
       <div className="bg-base-900 border border-base-700 rounded-sm p-5">
         {loading ? (
-          <div className="h-72 flex items-center justify-center text-base-500 text-sm">Loading...</div>
+          <Skeleton className="h-72 w-full" />
         ) : (
           <LiveChart data={rows} parameter={parameter} />
         )}

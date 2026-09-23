@@ -11,6 +11,8 @@ class PredictIn(BaseModel):
 
 
 class PredictOut(BaseModel):
+    model_config = {"protected_namespaces": ()}
+
     model_available: bool
     status: str                          # e.g. WARNING, or "MODEL_NOT_AVAILABLE"
     failure_probability: Optional[float] = Field(default=None, ge=0, le=1)

@@ -60,6 +60,7 @@ class MotorInfo(Base):
     rated_voltage = Column(Float, nullable=True)
     rated_power_kw = Column(Float, nullable=True)
     rated_rpm = Column(Float, nullable=True)
+    rated_life_hours = Column(Float, nullable=True)
     installation_date = Column(DateTime(timezone=True), nullable=True)
     total_operating_hours = Column(Float, nullable=False, default=0.0)
 

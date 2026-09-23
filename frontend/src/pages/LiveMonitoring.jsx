@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../services/api";
 import LiveChart from "../components/LiveChart";
 import { connectLiveSocket } from "../services/websocket";
+import PageHeader from "../components/PageHeader";
 
 const PARAMS = [
   { key: "temperature", label: "Temperature (°C)" },
@@ -44,14 +45,12 @@ export default function LiveMonitoring() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-base font-semibold text-base-100">Live Monitoring</h1>
-          <p className="text-xs text-base-500 mt-0.5">
-            Live channel: <span className={wsStatus === "connected" ? "text-signal-teal" : "text-signal-red"}>{wsStatus}</span>
-          </p>
-        </div>
+      <PageHeader
+        title="Live Monitoring"
+        subtitle={<>Live channel: <span className={wsStatus === "connected" ? "text-signal-teal" : "text-signal-red"}>{wsStatus}</span></>}
+      />
 
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           {PARAMS.map((p) => (
             <button

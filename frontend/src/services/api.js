@@ -22,4 +22,6 @@ export const api = {
 
   getDemoMode: () => client.get("/api/settings/demo-mode").then((r) => r.data),
   setDemoMode: (enabled) => client.post("/api/settings/demo-mode", { enabled }).then((r) => r.data),
+
+  getRUL: () => client.get("/api/rul").then((r) => r.data),
 };

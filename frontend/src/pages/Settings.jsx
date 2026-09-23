@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDemoMode } from "../context/DemoModeContext";
 import { API_BASE } from "../services/api";
+import PageHeader from "../components/PageHeader";
 
 export default function Settings() {
   const { demoMode, setDemoMode, loaded } = useDemoMode();
@@ -12,7 +13,7 @@ export default function Settings() {
 
   return (
     <div className="flex flex-col gap-5 max-w-2xl">
-      <h1 className="text-base font-semibold text-base-100">Settings</h1>
+      <PageHeader title="Settings" subtitle="Demo mode, appearance, and connection info" />
 
       <div className="bg-base-900 border border-base-700 rounded-sm p-5 flex items-center justify-between">
         <div>
