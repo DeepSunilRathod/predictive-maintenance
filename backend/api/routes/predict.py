@@ -1,28 +1,33 @@
+from datetime import datetime, timezone
 from fastapi import APIRouter
 from schemas.predict import PredictOut
-from ml.keras_predict import predict_from_window
 from services.reading_buffer import reading_buffer
 from config.settings import settings
-from datetime import datetime, timezone
 
 router = APIRouter(prefix="/api/predict", tags=["predict"])
 
 
 @router.post("", response_model=PredictOut)
 def run_prediction():
-    window = reading_buffer.get_window(settings.motor_id)
-    if window is None:
-        fill = reading_buffer.fill_ratio(settings.motor_id)
-        return PredictOut(
-            model_available=False,
-            status="NOT_ENOUGH_DATA",
-            failure_probability=None,
-            predicted_condition=None,
-            confidence=None,
-            remaining_useful_life_hours=None,
-            note=f"Buffering sensor readings for prediction ({fill*100:.0f}% of required window collected).",
-            prediction_timestamp=datetime.now(timezone.utc),
-        )
-
-    result = predict_from_window(window)
-    return PredictOut(**result)
+    """
+    Do not run the legacy three-phase CNN-LSTM on Tullu telemetry.
+    The Tullu model must be trained with the five-channel single-phase
+    feature schema before live inference is enabled.
+    """
+    fill = reading_buffer.fill_ratio(settings.motor_id)
+    return PredictOut(
+        model_available=False,
+        status="TULLU_MODEL_NOT_TRAINED",
+        failure_probability=None,
+        predicted_condition=None,
+        confidence=None,
+        remaining_useful_life_hours=None,
+        note=(
+            "Live Tullu inference is disabled: the available legacy model expects "
+            "different three-phase-derived features (RPM, vibration, torque, power, current). "
+            "Tullu telemetry uses temperature, current and ADXL345 X/Y/Z acceleration RMS. "
+            f"Complete real-data sequence buffer: {fill * 100:.0f}%. "
+            "Train and validate the Tullu-specific 1D-CNN + LSTM before enabling predictions."
+        ),
+        prediction_timestamp=datetime.now(timezone.utc),
+    )
