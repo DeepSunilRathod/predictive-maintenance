@@ -17,7 +17,10 @@ CREATE TABLE IF NOT EXISTS sensor_data (
     timestamp   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     temperature FLOAT NULL,
     current     FLOAT NULL,
-    vibration   FLOAT NULL,
+    vibration   FLOAT NULL, -- legacy combined channel
+    vibration_x FLOAT NULL, -- ADXL345 acceleration RMS, m/s^2
+    vibration_y FLOAT NULL,
+    vibration_z FLOAT NULL,
     rpm         FLOAT NULL,
     source      VARCHAR(16) NOT NULL DEFAULT 'real',   -- 'real' | 'demo'
     INDEX idx_motor_time (motor_id, timestamp)
