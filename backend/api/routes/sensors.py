@@ -101,7 +101,7 @@ def get_latest(db: Session = Depends(get_db)):
     for p, unit in PARAM_UNITS.items():
         value = getattr(latest_row, p)
         connected = value is not None and not is_stale
-        status = evaluate_status(p, value, thresholds) if connected else "NO_DATA"
+        status = evaluate_status(p, value, thresholds) if connected and p in thresholds else "NO_DATA"
         series = [getattr(r, p) for r in recent if getattr(r, p) is not None]
         trend = "unknown"
         if len(series) >= 2:
