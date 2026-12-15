@@ -16,17 +16,15 @@ from services.reading_buffer import reading_buffer
 
 router = APIRouter(prefix="/api/sensors", tags=["sensors"])
 
-# The vibration axes are acceleration RMS, not velocity RMS.
+# Tullu vibration channels are acceleration RMS (m/s²), not velocity (mm/s).
 PARAM_UNITS = {
     "temperature": "°C",
     "current": "A",
-    "vibration": "legacy",
     "vibration_x": "m/s² RMS",
     "vibration_y": "m/s² RMS",
     "vibration_z": "m/s² RMS",
     "rpm": "RPM",
 }
-
 STALE_AFTER_SECONDS = 15
 
 
@@ -36,7 +34,7 @@ async def post_sensor_data(
     db: Session = Depends(get_db),
     x_device_api_key: Optional[str] = Header(default=None),
 ):
-    """Persist one real or demo sensor packet and broadcast it to live clients."""
+    """Persist one sensor packet and broadcast it to live clients."""
     if settings.api_key and x_device_api_key != settings.api_key:
         raise HTTPException(status_code=401, detail="Invalid or missing X-Device-Api-Key header.")
 
@@ -63,32 +61,33 @@ async def post_sensor_data(
     values = {
         "temperature": reading.temperature,
         "current": reading.current,
-        "vibration": reading.vibration,
+        "vibration": reading.vibration,  # backward compatibility only
         "vibration_x": reading.vibration_x,
         "vibration_y": reading.vibration_y,
         "vibration_z": reading.vibration_z,
         "rpm": reading.rpm,
     }
 
-    # Only append complete Tullu feature vectors. RPM is intentionally not
-    # part of the first Tullu model because the Hall channel is unvalidated.
-    model_features = {
+    # Initial Tullu model input: 5 measured channels. RPM is excluded until
+    # the Hall sensor has been independently validated. Only real packets
+    # enter the model buffer; demo data must never contaminate it.
+    features = {
         "temperature": reading.temperature,
         "current": reading.current,
         "vibration_x": reading.vibration_x,
         "vibration_y": reading.vibration_y,
         "vibration_z": reading.vibration_z,
     }
-    if reading.source == "real" and all(v is not None for v in model_features.values()):
-        reading_buffer.add(reading.motor_id, model_features)
+    if reading.source == "real" and all(v is not None for v in features.values()):
+        reading_buffer.add(reading.motor_id, features)
 
     new_alerts = []
-    for param, value in values.items():
-        if value is None or param not in thresholds:
+    for parameter, value in values.items():
+        if value is None or parameter not in thresholds:
             continue
-        status = evaluate_status(param, value, thresholds)
-        alert_data = build_alert_if_needed(param, value, status, thresholds)
-        if alert_data and not has_recent_active_alert(db, reading.motor_id, param, status):
+        status = evaluate_status(parameter, value, thresholds)
+        alert_data = build_alert_if_needed(parameter, value, status, thresholds)
+        if alert_data and not has_recent_active_alert(db, reading.motor_id, parameter, status):
             alert = models.Alert(motor_id=reading.motor_id, **alert_data)
             db.add(alert)
             db.commit()
@@ -109,7 +108,6 @@ async def post_sensor_data(
         "data": values,
         "new_alerts": new_alerts,
     })
-
     return {"status": "ok", "id": row.id}
 
 
@@ -126,11 +124,11 @@ def get_latest(db: Session = Depends(get_db)):
     if not latest_row:
         params = [
             ParameterSummary(
-                parameter=p, unit=PARAM_UNITS[p], value=None, status="NO_DATA",
+                parameter=p, unit=unit, value=None, status="NO_DATA",
                 trend="unknown", min_value=None, max_value=None,
                 last_updated=None, connected=False,
             )
-            for p in PARAM_UNITS if p != "vibration"
+            for p, unit in PARAM_UNITS.items()
         ]
         return LatestSensorsResponse(motor_id=settings.motor_id, demo_mode=demo_mode, parameters=params)
 
@@ -149,25 +147,22 @@ def get_latest(db: Session = Depends(get_db)):
     )
 
     params = []
-    for p, unit in PARAM_UNITS.items():
-        if p == "vibration":
-            continue
-        value = getattr(latest_row, p)
+    for parameter, unit in PARAM_UNITS.items():
+        value = getattr(latest_row, parameter)
         connected = value is not None and not is_stale
-        status = evaluate_status(p, value, thresholds) if connected else "NO_DATA"
-        series = [getattr(r, p) for r in recent_rows if getattr(r, p) is not None]
-        min_v = min(series) if series else None
-        max_v = max(series) if series else None
+        status = evaluate_status(parameter, value, thresholds) if connected else "NO_DATA"
+        series = [getattr(r, parameter) for r in recent_rows if getattr(r, parameter) is not None]
+        min_value = min(series) if series else None
+        max_value = max(series) if series else None
         trend = "unknown"
         if len(series) >= 2:
             delta = series[-1] - series[-2]
             trend = "up" if delta > 0.01 else "down" if delta < -0.01 else "flat"
         params.append(ParameterSummary(
-            parameter=p, unit=unit, value=value if connected else None,
-            status=status, trend=trend, min_value=min_v, max_value=max_v,
+            parameter=parameter, unit=unit, value=value if connected else None,
+            status=status, trend=trend, min_value=min_value, max_value=max_value,
             last_updated=latest_row.timestamp, connected=connected,
         ))
-
     return LatestSensorsResponse(motor_id=settings.motor_id, demo_mode=demo_mode, parameters=params)
 
 
@@ -186,6 +181,7 @@ def get_history(
         .filter(models.SensorData.motor_id == settings.motor_id, models.SensorData.timestamp >= window_start)
         .order_by(asc(models.SensorData.timestamp))
     )
-    if parameter and parameter in ("temperature", "current", "vibration", "vibration_x", "vibration_y", "vibration_z", "rpm"):
+    allowed = ("temperature", "current", "vibration", "vibration_x", "vibration_y", "vibration_z", "rpm")
+    if parameter in allowed:
         query = query.filter(getattr(models.SensorData, parameter).isnot(None))
     return query.all()
