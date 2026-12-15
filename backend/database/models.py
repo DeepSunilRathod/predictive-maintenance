@@ -16,7 +16,12 @@ class SensorData(Base):
     timestamp = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     temperature = Column(Float, nullable=True)
     current = Column(Float, nullable=True)
+    # Legacy single-axis/combined vibration field retained for old clients.
     vibration = Column(Float, nullable=True)
+    # Tullu ADXL345 axis RMS acceleration, in m/s^2.
+    vibration_x = Column(Float, nullable=True)
+    vibration_y = Column(Float, nullable=True)
+    vibration_z = Column(Float, nullable=True)
     rpm = Column(Float, nullable=True)
     source = Column(String(16), nullable=False, default="real")  # 'real' | 'demo'
 
@@ -67,7 +72,5 @@ class MotorInfo(Base):
 
 class SystemSetting(Base):
     """Runtime-toggleable settings, e.g. demo mode on/off."""
-    __tablename__ = "system_settings"
-
     key = Column(String(64), primary_key=True)
     value = Column(String(255), nullable=False)
